@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Admission Management System | ARHS Teliamura</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#edf2f7;color:#263445}
+header{background:#123b67;color:white;text-align:center;padding:24px 16px}
+header h2{margin:0;font-size:26px;letter-spacing:.4px}
+header p{margin:6px 0 0}
+.session-badge{display:inline-block;background:#f59e0b;color:#111827;font-weight:bold;font-size:12px;padding:5px 12px;border-radius:999px;margin-top:10px}
+nav{background:#092b4d;padding:12px;text-align:center}
+nav button{margin:4px;background:#1e4d7b;border:1px solid transparent}
+nav button.active{background:#f59e0b;color:#111827}
+.container{max-width:1100px;margin:20px auto;padding:15px}
+.card{background:white;padding:22px;margin:15px 0;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,0.08)}
+h2,h3{color:#123b67;margin-top:0}
+input,select,textarea{width:100%;padding:11px;margin:7px 0 14px;border:1px solid #ccd5df;border-radius:6px;font-family:inherit;font-size:14px}
+button{padding:10px 16px;border:0;border-radius:6px;background:#1769aa;color:white;font-weight:bold;cursor:pointer;font-size:14px}
+button:hover{opacity:.88}
+button:disabled{opacity:.6;cursor:not-allowed}
+.green{background:#23734d}
+.red{background:#bd3030}
+.gray{background:#64748b}
+.blue-soft{background:#e5f0fc;color:#123b67;border:1px solid #bfdbfe}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#e5f0fc;padding:18px;border-radius:8px;text-align:center}
+.stat strong{display:block;font-size:27px;color:#123b67}
+.help-banner{background:#eff6ff;border-left:4px solid #1769aa;padding:12px 16px;border-radius:6px;margin-bottom:18px;font-size:14px;line-height:1.5}
+.help-banner a{color:#1769aa;font-weight:bold;text-decoration:none}
+.help-banner a:hover{text-decoration:underline}
+.filter-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:middle}
+th{background:#eaf1f8}
+.table-wrap{overflow-x:auto}
+.hidden{display:none !important}
+.status-msg{margin-top:12px;font-weight:bold}
+.success{color:#23734d}
+.error{color:#bd3030}
+.live-badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold;margin-left:8px;vertical-align:middle}
+.status-select{margin:0;padding:6px 8px;width:auto;font-weight:bold}
+.status-Pending{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.status-Approved{background:#dcfce7;color:#166534;border-color:#86efac}
+.status-Rejected{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.action-group{display:flex;gap:6px;flex-wrap:nowrap}
+.action-group button{padding:7px 11px;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.receipt-box{border:2px dashed #1769aa;background:#f8fafc;padding:20px;border-radius:8px;margin-top:18px}
+.receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:14px;margin:12px 0}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.modal-card{background:white;max-width:560px;width:100%;border-radius:10px;padding:22px;max-height:90vh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,0.22)}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:14px}
+.detail-row strong{color:#475569;min-width:140px}
+footer{text-align:center;padding:18px 12px;color:#475569;font-size:14px;line-height:1.6}
+footer a{color:#1769aa;font-weight:bold;text-decoration:none}
+
+@media(max-width:700px){
+  .grid,.stats,.filter-row,.receipt-grid{grid-template-columns:1fr}
+  .container{padding:8px}
+  .card{padding:15px}
+}
+
+@media print{
+  body *{visibility:hidden}
+  #receiptCard, #receiptCard *{visibility:visible}
+  #receiptCard{position:absolute;left:0;top:0;width:100%;border:2px solid #123b67}
+  .no-print{display:none !important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>ASSAM RIFLES HIGH SCHOOL</h2>
+  <p>TELIAMURA</p>
+  <p>STUDENT ADMISSION MANAGEMENT SYSTEM</p>
+  <span class="session-badge">Academic Session 2027–28</span>
+</header>
+
+<nav>
+  <button id="navAdmission" class="active">Admission Form</button>
+  <button id="navAdmin">Admin Dashboard</button>
+</nav>
+
+<div class="container">
+
+  <!-- ADMISSION FORM -->
+  <div id="admissionPage" class="card">
+    <h2>Student Admission Form</h2>
+
+    <div class="help-banner">
+      <strong>Instructions:</strong> Fields marked with <strong>*</strong> are required. Please save or print your Application Number after submitting.<br>
+      If you face any problem, contact: <a href="mailto:preetymaam@admission.com">preetymaam@admission.com</a> | Office Hours: Mon–Sat, 9:00 AM – 2:00 PM
+    </div>
+
+    <form id="admissionForm">
+      <div class="grid">
+        <div>
+          <label>Student Name *</label>
+          <input name="student" required>
+        </div>
+
+        <div>
+          <label>Date of Birth *</label>
+          <input name="dob" type="date" required>
+        </div>
+
+        <div>
+          <label>Gender *</label>
+          <select name="gender" required>
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Admission Class *</label>
+          <select name="class" required>
+            <option value="">Select Class</option>
+            <option>Nursery</option>
+            <option>KG</option>
+            <option>Class 1</option>
+            <option>Class 2</option>
+            <option>Class 3</option>
+            <option>Class 4</option>
+            <option>Class 5</option>
+            <option>Class 6</option>
+            <option>Class 7</option>
+            <option>Class 8</option>
+            <option>Class 9</option>
+            <option>Class 10</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Category</label>
+          <select name="category">
+            <option value="General">General</option>
+            <option value="OBC">OBC</option>
+            <option value="SC">SC</option>
+            <option value="ST">ST</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Previous School Attended (Optional)</label>
+          <input name="previousSchool" placeholder="Name of previous school">
+        </div>
+
+        <div>
+          <label>Father's Name *</label>
+          <input name="father" required>
+        </div>
+
+        <div>
+          <label>Mother's Name *</label>
+          <input name="mother" required>
+        </div>
+
+        <div>
+          <label>Mobile Number *</label>
+          <input name="mobile" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required>
+        </div>
+
+        <div>
+          <label>Email</label>
+          <input name="email" type="email" placeholder="Optional">
+        </div>
+
+        <div>
+          <label>District</label>
+          <input name="district">
+        </div>
+
+        <div>
+          <label>PIN Code</label>
+          <input name="pin" maxlength="6" pattern="[0-9]{6}">
+        </div>
+      </div>
+
+      <label>Full Address *</label>
+      <textarea name="address" rows="3" required></textarea>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <input type="checkbox" required style="width:auto;margin:0">
+        I confirm that the above information is true and correct.
+      </label>
+
+      <button type="submit" id="submitBtn" class="green">Submit Admission</button>
+    </form>
+
+    <p id="success" class="status-msg"></p>
+
+    <!-- PRINTABLE RECEIPT -->
+    <div id="receiptCard" class="receipt-box hidden">
+      <h3 style="margin-bottom:4px;text-align:center">ASSAM RIFLES HIGH SCHOOL, TELIAMURA</h3>
+      <p style="margin:0;text-align:center;color:#475569;font-size:13px">Admission Acknowledgement Slip — Session 2027–28</p>
+      <div class="receipt-grid" id="receiptDetails"></div>
+      <p style="font-size:13px;color:#475569;margin-bottom:12px">
+        Status: <strong>Pending Verification</strong> | Queries: <strong>preetymaam@admission.com</strong>
+      </p>
+      <button type="button" class="no-print" onclick="window.print()">Print / Save Receipt (PDF)</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="loginPage" class="card hidden">
+    <h2>Admin Login</h2>
+
+    <form id="loginForm">
+      <label>Admin Email</label>
+      <input id="adminEmail" type="email" placeholder="admin@school.com" required>
+
+      <label>Password</label>
+      <input id="adminPassword" type="password" placeholder="Enter password" required>
+
+      <button type="submit" id="loginBtn">Login</button>
+    </form>
+
+    <p id="loginMessage" class="status-msg error"></p>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminPage" class="hidden">
+
+    <div class="card">
+      <h2>
+        Admin Dashboard
+        <span class="live-badge">● Live Sync</span>
+      </h2>
+
+      <div class="stats">
+        <div class="stat">
+          <strong id="total">0</strong>
+          Total Applications
+        </div>
+
+        <div class="stat">
+          <strong id="today">0</strong>
+          Today's Applications
+        </div>
+
+        <div class="stat">
+          <strong id="approvedCount">0</strong>
+          Approved
+        </div>
+
+        <div class="stat">
+          <strong id="classes">0</strong>
+          Classes Applied
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Student Applications</h3>
+
+      <div class="filter-row">
+        <input id="search" placeholder="Search student name, father's name, mobile, or application no...">
+        <select id="classFilter">
+          <option value="">All Classes</option>
+          <option>Nursery</option>
+          <option>KG</option>
+          <option>Class 1</option>
+          <option>Class 2</option>
+          <option>Class 3</option>
+          <option>Class 4</option>
+          <option>Class 5</option>
+          <option>Class 6</option>
+          <option>Class 7</option>
+          <option>Class 8</option>
+          <option>Class 9</option>
+          <option>Class 10</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Application No.</th>
+              <th>Student</th>
+              <th>Class</th>
+              <th>Father</th>
+              <th>Mobile</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentList">
+            <tr><td colspan="8" style="text-align:center;color:#64748b">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="toolbar">
+        <button class="green" id="exportBtn">Download Excel-compatible CSV</button>
+        <button class="gray" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- STUDENT DETAILS MODAL -->
+<div id="detailModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3>Application Details</h3>
+    <div id="modalBody"></div>
+    <div class="toolbar">
+      <button type="button" class="gray" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  School Admission Portal | Assam Rifles High School, Teliamura<br>
+  Need help? Contact: <a href="mailto:preetymaam@admission.com">preetymaam@admission.com</a>
+</footer>
+
+<!-- FIREBASE SDK (Modular v10) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    deleteDoc,
+    updateDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  // Your Firebase Config (arhs-admissions)
+  const firebaseConfig = {
+    apiKey: "AIzaSyANg76aYWu1uVtes6jcnlR7gkZOMmLcF7Q",
+    authDomain: "arhs-admissions.firebaseapp.com",
+    projectId: "arhs-admissions",
+    storageBucket: "arhs-admissions.firebasestorage.app",
+    messagingSenderId: "347957028839",
+    appId: "1:347957028839:web:44e81b7d91ded715857f42",
+    measurementId: "G-TMEWNECX39"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // State
+  let applications = [];
+  let currentUser = null;
+  let unsubscribeLive = null;
+  let activePage = "admission";
+
+  // DOM References
+  const admissionPage = document.getElementById("admissionPage");
+  const loginPage = document.getElementById("loginPage");
+  const adminPage = document.getElementById("adminPage");
+  const navAdmission = document.getElementById("navAdmission");
+  const navAdmin = document.getElementById("navAdmin");
+  const successMsg = document.getElementById("success");
+  const receiptCard = document.getElementById("receiptCard");
+  const receiptDetails = document.getElementById("receiptDetails");
+  const loginMessage = document.getElementById("loginMessage");
+  const searchInput = document.getElementById("search");
+  const classFilter = document.getElementById("classFilter");
+  const studentList = document.getElementById("studentList");
+  const detailModal = document.getElementById("detailModal");
+  const modalBody = document.getElementById("modalBody");
+
+  // Navigation
+  function showPage(page) {
+    activePage = page;
+    admissionPage.classList.add("hidden");
+    loginPage.classList.add("hidden");
+    adminPage.classList.add("hidden");
+    navAdmission.classList.remove("active");
+    navAdmin.classList.remove("active");
+
+    if (page === "admission") {
+      admissionPage.classList.remove("hidden");
+      navAdmission.classList.add("active");
+    } else if (page === "admin") {
+      navAdmin.classList.add("active");
+      if (currentUser) {
+        adminPage.classList.remove("hidden");
+        startLiveListener();
+      } else {
+        loginPage.classList.remove("hidden");
+      }
+    }
+  }
+
+  navAdmission.addEventListener("click", () => showPage("admission"));
+  navAdmin.addEventListener("click", () => showPage("admin"));
+
+  // Auth State Observer
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (!user && unsubscribeLive) {
+      unsubscribeLive();
+      unsubscribeLive = null;
+      applications = [];
+    }
+    if (activePage === "admin") {
+      showPage("admin");
+    }
+  });
+
+  // Admission Form Submission -> Firestore
+  document.getElementById("admissionForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const submitBtn = document.getElementById("submitBtn");
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
+    successMsg.className = "status-msg";
+    successMsg.textContent = "";
+    receiptCard.classList.add("hidden");
+
+    try {
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.id = "ARHS-" + Date.now();
+      data.date = new Date().toISOString().slice(0, 10);
+      data.status = "Pending";
+      data.createdAt = serverTimestamp();
+
+      await addDoc(collection(db, "applications"), data);
+
+      successMsg.className = "status-msg success";
+      successMsg.innerHTML =
+        `Application submitted successfully! Your Application Number is <strong>${data.id}</strong>.`;
+
+      receiptDetails.innerHTML = `
+        <div><strong>Application No.:</strong> ${data.id}</div>
+        <div><strong>Date:</strong> ${data.date}</div>
+        <div><strong>Student Name:</strong> ${data.student}</div>
+        <div><strong>Class Applied:</strong> ${data.class}</div>
+        <div><strong>Father's Name:</strong> ${data.father}</div>
+        <div><strong>Mobile:</strong> ${data.mobile}</div>
+      `;
+      receiptCard.classList.remove("hidden");
+      form.reset();
+    } catch (err) {
+      console.error("Submission error:", err);
+      successMsg.className = "status-msg error";
+      successMsg.textContent = "Failed to submit application. Please check your connection or contact preetymaam@admission.com.";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Admission";
+    }
+  });
+
+  // Admin Login -> Firebase Auth
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+    const loginBtn = document.getElementById("loginBtn");
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Signing in...";
+    loginMessage.textContent = "";
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      e.target.reset();
+      showPage("admin");
+    } catch (err) {
+      console.error("Login error:", err);
+      loginMessage.textContent = "Invalid email or password.";
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login";
+    }
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await signOut(auth);
+    showPage("admin");
+  });
+
+  // Live Firestore Listener
+  function startLiveListener() {
+    if (unsubscribeLive) return;
+
+    const q = query(collection(db, "applications"), orderBy("createdAt", "desc"));
+    unsubscribeLive = onSnapshot(q, (snapshot) => {
+      applications = snapshot.docs.map((d) => ({
+        docId: d.id,
+        ...d.data()
+      }));
+      render();
+    }, (err) => {
+      console.error("Live sync error:", err);
+      studentList.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#bd3030">Error loading data. Check Firestore security rules.</td></tr>`;
+    });
+  }
+
+  // Filters
+  searchInput.addEventListener("input", render);
+  classFilter.addEventListener("change", render);
+
+  // Modal Controls
+  function openModal(a) {
+    const fields = [
+      ["Application No.", a.id],
+      ["Status", a.status || "Pending"],
+      ["Student Name", a.student],
+      ["Date of Birth", a.dob],
+      ["Gender", a.gender],
+      ["Class Applied", a.class],
+      ["Category", a.category || "General"],
+      ["Previous School", a.previousSchool || "—"],
+      ["Father's Name", a.father],
+      ["Mother's Name", a.mother],
+      ["Mobile", a.mobile],
+      ["Email", a.email || "—"],
+      ["District", a.district || "—"],
+      ["PIN Code", a.pin || "—"],
+      ["Address", a.address],
+      ["Submitted Date", a.date]
+    ];
+
+    modalBody.innerHTML = fields.map(([label, val]) => {
+      const safe = String(val || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<div class="detail-row"><strong>${label}</strong><span>${safe}</span></div>`;
+    }).join("");
+
+    detailModal.classList.remove("hidden");
+  }
+
+  document.getElementById("closeModalBtn").addEventListener("click", () => {
+    detailModal.classList.add("hidden");
+  });
+  detailModal.addEventListener("click", (e) => {
+    if (e.target === detailModal) detailModal.classList.add("hidden");
+  });
+
+  // Render Dashboard
+  function render() {
+    const term = searchInput.value.toLowerCase().trim();
+    const selectedClass = classFilter.value;
+
+    const filtered = applications.filter((a) => {
+      const matchesSearch =
+        (a.student || "").toLowerCase().includes(term) ||
+        (a.id || "").toLowerCase().includes(term) ||
+        (a.father || "").toLowerCase().includes(term) ||
+        (a.mobile || "").toLowerCase().includes(term);
+      const matchesClass = !selectedClass || a.class === selectedClass;
+      return matchesSearch && matchesClass;
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    document.getElementById("total").textContent = applications.length;
+    document.getElementById("today").textContent = applications.filter((a) => a.date === today).length;
+    document.getElementById("approvedCount").textContent = applications.filter((a) => a.status === "Approved").length;
+    document.getElementById("classes").textContent = new Set(applications.map((a) => a.class)).size;
+
+    studentList.innerHTML = "";
+
+    if (filtered.length === 0) {
+      studentList.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b">No matching applications found.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach((a) => {
+      const tr = document.createElement("tr");
+      [a.id, a.student, a.class, a.father, a.mobile].forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = value || "";
+        tr.appendChild(td);
+      });
+
+      // Status Dropdown
+      const statusTd = document.createElement("td");
+      const statusSelect = document.createElement("select");
+      const currentStatus = a.status || "Pending";
+      statusSelect.className = `status-select status-${currentStatus}`;
+      ["Pending", "Approved", "Rejected"].forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt;
+        o.textContent = opt;
+        if (opt === currentStatus) o.selected = true;
+        statusSelect.appendChild(o);
+      });
+      statusSelect.onchange = async () => {
+        try {
+          await updateDoc(doc(db, "applications", a.docId), { status: statusSelect.value });
+        } catch (err) {
+          console.error("Status update error:", err);
+          alert("Could not update status. Make sure Firestore rules allow update for authenticated admins.");
+        }
+      };
+      statusTd.appendChild(statusSelect);
+      tr.appendChild(statusTd);
+
+      const dateTd = document.createElement("td");
+      dateTd.textContent = a.date || "";
+      tr.appendChild(dateTd);
+
+      // Action Buttons
+      const actionTd = document.createElement("td");
+      const group = document.createElement("div");
+      group.className = "action-group";
+
+      const viewBtn = document.createElement("button");
+      viewBtn.textContent = "View";
+      viewBtn.className = "blue-soft";
+      viewBtn.onclick = () => openModal(a);
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "Delete";
+      delBtn.className = "red";
+      delBtn.onclick = async () => {
+        if (confirm(`Delete application ${a.id} (${a.student})?`)) {
+          try {
+            await deleteDoc(doc(db, "applications", a.docId));
+          } catch (err) {
+            console.error("Delete error:", err);
+            alert("Failed to delete record.");
+          }
+        }
+      };
+
+      group.appendChild(viewBtn);
+      group.appendChild(delBtn);
+      actionTd.appendChild(group);
+      tr.appendChild(actionTd);
+      studentList.appendChild(tr);
+    });
+  }
+
+  // CSV Export
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const headings = [
+      "Application Number", "Status", "Student", "DOB", "Gender",
+      "Class", "Category", "Previous School", "Father", "Mother",
+      "Mobile", "Email", "District", "PIN", "Address", "Date"
+    ];
+
+    const rows = applications.map((a) => [
+      a.id, a.status || "Pending", a.student, a.dob, a.gender,
+      a.class, a.category || "General", a.previousSchool || "",
+      a.father, a.mother, a.mobile, a.email,
+      a.district, a.pin, a.address, a.date
+    ]);
+
+    const csv = [headings, ...rows].map((row) =>
+      row.map((value) => '"' + String(value || "").replace(/"/g, '""') + '"').join(",")
+    ).join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `school_admissions_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  showPage("admission");
+</script>
+
+</body>
+</html>
